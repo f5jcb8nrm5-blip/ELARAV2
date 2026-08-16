@@ -1,60 +1,50 @@
-# Elara — employee scheduling
+# Elara V4
 
-Elara is a Vite + React + Supabase scheduling app built around this workflow:
+Elara is a multi-company, multi-location employee scheduling app built with React/Vite and Supabase.
 
-1. Owner signs up / signs in.
-2. Owner creates a company.
-3. Elara generates a company join code.
-4. Employees create accounts and join with that code.
-5. Employees submit recurring weekly availability.
-6. Owners see availability while creating shifts.
-7. Owners publish the weekly schedule.
-8. Employees see their published shifts.
+## What V4 adds
 
-## Deploy / upgrade (no Terminal required)
+- One Elara account can belong to multiple companies.
+- An account can be an owner in one company and an employee in another.
+- Each company has one owner, a company join key, and multiple locations.
+- Employees join a company with the join key and can join additional companies later.
+- Employee availability is company-specific.
+- Owners can add/archive locations and assign employees to locations.
+- Owners build weekly schedules with employee availability visible.
+- Shifts are assigned to a specific location.
+- Weekly schedules can be published/unpublished.
+- Employees only see their own shifts after a week is published.
+- Owners have a read-only Final Schedule view with Week, Biweekly, and Month options plus location filtering.
 
-### 1. Supabase
-Open your Supabase project → SQL Editor → New query. Paste the full contents of `supabase.sql` and click Run.
+## Existing Elara V2 deployment (recommended path)
 
-**Important:** this V2 SQL replaces the original prototype scheduling tables.
+1. In Supabase open SQL Editor -> New query.
+2. Copy all of `upgrade-from-v2.sql`, paste it, and Run it once.
+3. In GitHub replace these files with the V4 copies:
+   - `src/main.jsx`
+   - `src/styles.css`
+   - `index.html`
+   - `package.json`
+   - `README.md`
+4. Commit to `main`.
+5. Vercel will redeploy automatically.
+6. Do not change your existing Vercel environment variables.
 
-In Authentication → Sign In / Providers → Email, make sure Email is enabled. If email confirmation is enabled, new users must confirm their email before signing in.
+The migration preserves existing companies, employees, availability, and shifts. Existing text-based shift locations are converted into location records. Existing employees are initially assigned to all active locations in their company so the owner can refine assignments afterward.
 
-### 2. Vercel environment variables
-Elara supports either naming style for the frontend key:
+## Fresh install
+
+For a brand-new Supabase project, run `supabase.sql` instead of the upgrade migration.
+
+Required Vercel environment variables:
 
 - `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_PUBLISHABLE_KEY` (recommended) OR `VITE_SUPABASE_ANON_KEY`
+- `VITE_SUPABASE_ANON_KEY` (or `VITE_SUPABASE_PUBLISHABLE_KEY`)
 
-Never put the Supabase secret/service-role key in Vercel frontend variables.
+## Auth redirect
 
-### 3. GitHub
-Replace the existing files in the GitHub repository with this version, preserving:
+In Supabase -> Authentication -> URL Configuration, set the Site URL to the live Vercel URL and add the same live URL under Redirect URLs. Elara also passes `window.location.origin` as the email confirmation redirect.
 
-- `index.html`
-- `package.json`
-- `src/main.jsx`
-- `src/styles.css`
-- `supabase.sql`
+## Build verification
 
-Vercel automatically redeploys when the GitHub `main` branch changes.
-
-## Roles
-
-### Owner
-- Create company
-- Copy employee join code
-- View team roster
-- View all employee availability
-- Add/edit/delete shifts
-- Publish/unpublish weekly schedule
-- Export weekly schedule CSV
-- Change company name/timezone
-
-### Employee
-- Join company by code
-- Submit/update weekly availability
-- View published shifts for themselves
-
-## Security
-Supabase Row Level Security (RLS) keeps data scoped to company membership. Owners can mutate schedules. Employees can update only their own availability.
+The JSX source was syntax-checked with the TypeScript compiler in this environment. A full local npm/Vite build could not be completed because package installation timed out in the execution environment; Vercel will perform the normal install/build when the GitHub commit is deployed.
